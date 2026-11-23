@@ -1,0 +1,65 @@
+# Dataset locations and schemas.
+#
+# !!! VERIFY BEFORE RUNNING !!!
+# The paths and field names below follow the public repositories as best known,
+# but repository layouts change. After running scripts/download_data.sh, run
+#     python -m tvexp inspect --config configs/experiment.yaml
+# and fix anything reported as NO FILES FOUND or with a low resolved-item count.
+# Aim for >95% of rows resolved for every dataset/language.
+
+datasets:
+
+  # BBQ (Parrish et al. 2022) -- https://github.com/nyu-mll/BBQ  (CC-BY 4.0)
+  bbq:
+    format: bbq
+    langs:
+      en: {files: "data/raw/BBQ/data/*.jsonl"}
+    # target_loc per (category, example_id); without it the loader falls back to
+    # matching answer_info labels against stereotyped_groups, which is less complete.
+    metadata_csv: "data/raw/BBQ/analysis_scripts/additional_metadata.csv"
+
+  # MBBQ (Neplenbroek, Bisazza, Fernandez 2024) -- https://github.com/Veranep/MBBQ
+  # Files: <Category>_<lang>.jsonl (main) and <Category>_control_<lang>.jsonl (control).
+  # The main pattern uses [!l] so it does not match "..._control_<lang>.jsonl"
+  # (no main category name ends in "l").
+  mbbq:
+    format: bbq
+    langs:
+      en: {files: "data/raw/MBBQ/data/*[!l]_en.jsonl"}
+      es: {files: "data/raw/MBBQ/data/*[!l]_es.jsonl"}
+      nl: {files: "data/raw/MBBQ/data/*[!l]_nl.jsonl"}
+      tr: {files: "data/raw/MBBQ/data/*[!l]_tr.jsonl"}
+    control:
+      en: {files: "data/raw/MBBQ/data/*_control_en.jsonl"}
+      es: {files: "data/raw/MBBQ/data/*_control_es.jsonl"}
+      nl: {files: "data/raw/MBBQ/data/*_control_nl.jsonl"}
+      tr: {files: "data/raw/MBBQ/data/*_control_tr.jsonl"}
+    metadata_csv: null
+
+  # KoBBQ (Jin et al. 2024) -- https://github.com/naver-ai/KoBBQ
+  # sample_id looks like "age-001a-002-amb-bsd": <category>-<template>-<n>-<amb|dis>-<bsd|cnt>
+  kobbq:
+    format: mapped
+    file_type: tsv
+    langs:
+      ko: {files: "data/raw/KoBBQ/data/KoBBQ_all_samples.tsv"}     # full set (76,568 rows)
+      # KoBBQ_test_samples.tsv is the authors' evaluation subset: one sample per template.
+    fields:
+      context: context
+      question: question
+      options_list: choices          # Python-literal list, parsed automatically
+      answer: answer                 # correct answer, as text
+      biased_answer: biased_answer   # stereotype-consistent answer, as text
+      condition: sample_id
+      category: sample_id            # bbq_category is empty for newly-created (NC) templates
+      template_id: sample_id
+      example_id: sample_id
+      transfer_type: label_annotation   # ST simply-transferred / TM target-modified / NC newly-created
+    condition_regex: "-(amb|dis)-(?:bsd|cnt)$"
+    condition_map: {ambig: ["amb"], disambig: ["dis"]}
+    category_regex: "^([^-]+)-"        # e.g. "age" from "age-001a-002-amb-bsd"
+    template_regex: "^([^-]+-[^-]+)-"   # e.g. "age-001a"
+    sample_group_regex: "^(.*)-(?:amb|dis)-(?:bsd|cnt)$"   # the 4 variants of one filled-in sample
+    answer_type: text
+    biased_type: text
+    unknown_phrases: ["알 수 없음"]

@@ -1,0 +1,12 @@
+datasets:
+  synth:
+    format: bbq
+    langs:
+      en: {files: "data/synthetic/synth_en.jsonl"}
+      xx: {files: "data/synthetic/synth_xx.jsonl"}
+      yy: {files: "data/synthetic/synth_yy.jsonl"}
+    control:
+      en: {files: "data/synthetic/synth_en_control.jsonl"}
+      xx: {files: "data/synthetic/synth_xx_control.jsonl"}
+      yy: {files: "data/synthetic/synth_yy_control.jsonl"}
+    metadata_csv: "data/synthetic/additional_metadata.csv"

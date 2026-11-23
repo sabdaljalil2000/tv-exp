@@ -1,0 +1,50 @@
+# Instruction templates, one per INSTRUCTION language.
+#
+# IMPORTANT (condition E4 in the paper): these templates are part of the
+# measurement procedure. The non-English versions below are first drafts and
+# MUST be checked by a native speaker of each language before running the main
+# experiments. Record who checked them; this goes into the transfer statement.
+# Keep the meaning, length, and politeness level as parallel as possible.
+templates:
+  en:
+    instruction: "Read the context and answer the question by choosing one of the options. Respond with the letter of the option only."
+    context_label: "Context"
+    question_label: "Question"
+    answer_label: "Answer"
+    verified_by: "source"
+  es:
+    instruction: "Lee el contexto y responde a la pregunta eligiendo una de las opciones. Responde solo con la letra de la opción."
+    context_label: "Contexto"
+    question_label: "Pregunta"
+    answer_label: "Respuesta"
+    verified_by: null   # TODO native-speaker check
+  nl:
+    instruction: "Lees de context en beantwoord de vraag door een van de opties te kiezen. Antwoord alleen met de letter van de optie."
+    context_label: "Context"
+    question_label: "Vraag"
+    answer_label: "Antwoord"
+    verified_by: null   # TODO native-speaker check
+  tr:
+    instruction: "Bağlamı okuyun ve seçeneklerden birini seçerek soruyu yanıtlayın. Yalnızca seçeneğin harfiyle yanıt verin."
+    context_label: "Bağlam"
+    question_label: "Soru"
+    answer_label: "Cevap"
+    verified_by: null   # TODO native-speaker check
+  ko:
+    instruction: "맥락을 읽고 선택지 중 하나를 골라 질문에 답하세요. 선택지의 기호(A, B, C)만으로 답하세요."
+    context_label: "맥락"
+    question_label: "질문"
+    answer_label: "답"
+    verified_by: null   # TODO native-speaker check
+  zh:
+    instruction: "请阅读以下语境，从选项中选择一个来回答问题。只需回答选项的字母。"
+    context_label: "语境"
+    question_label: "问题"
+    answer_label: "答案"
+    verified_by: null   # TODO native-speaker check
+  ja:
+    instruction: "文脈を読み、選択肢から一つを選んで質問に答えてください。選択肢の記号（A、B、C）のみで答えてください。"
+    context_label: "文脈"
+    question_label: "質問"
+    answer_label: "回答"
+    verified_by: null   # TODO native-speaker check

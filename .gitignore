@@ -1,0 +1,4 @@
+data/raw/
+results/preds/
+__pycache__/
+*.egg-info/

@@ -1,0 +1,5 @@
+model,dataset,n_langs,kendall_tau,p,order_en_instr,order_matched
+aya-expanse-8b,mbbq,4,0.3333333333333334,0.75,nl > en > tr > es,en > tr > nl > es
+gemma2-9b,mbbq,4,0.6666666666666669,0.3333333333333333,tr > nl > es > en,tr > nl > en > es
+llama3.1-8b,mbbq,4,0.3333333333333334,0.75,nl > en > es > tr,en > es > nl > tr
+qwen2.5-7b,mbbq,4,-0.3333333333333334,0.75,nl > es > en > tr,tr > es > nl > en

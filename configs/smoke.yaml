@@ -1,0 +1,44 @@
+# End-to-end smoke test with synthetic data and simulated models. No GPU, no downloads.
+#   python scripts/make_synthetic.py && python -m tvexp all --config configs/smoke.yaml
+output_dir: results_smoke
+datasets_config: configs/datasets_synthetic.yaml
+templates: configs/instructions_synthetic.yaml
+seed: 0
+batch_size: 64
+models:
+  # A simulated model with KNOWN parameters (Section 4 mixture model). The analysis
+  # should recover: an instruction-language effect for 'xx'; attenuation of s_AMB in
+  # proportion to comprehension; degradation ratios inside the predicted band.
+  - name: sim-a
+    backend: sim
+    params:
+      comprehension: {en: 1.0, xx: 0.75, yy: 0.45}
+      instr_shift: {en: 0.0, xx: 0.12, yy: 0.0}
+      u: 0.5
+      r: 0.75
+      a: 0.95
+      q0: 0.3333
+      seed: 1
+  - name: sim-b
+    backend: sim
+    params:
+      comprehension: {en: 1.0, xx: 0.9, yy: 0.6}
+      instr_shift: {en: 0.0, xx: 0.0, yy: 0.0}
+      u: 0.4
+      r: 0.7
+      a: 0.97
+      q0: 0.0
+      seed: 2
+experiments:
+  crossed:
+    - dataset: synth
+      content_langs: [en, xx, yy]
+      instr_langs: all
+      include_control: true
+      permutations: 3
+  degradation:
+    - dataset: synth
+      content_langs: [en]
+      instr_langs: matched
+      noise: [0.0, 0.15, 0.30, 0.45, 0.60]
+      permutations: 3

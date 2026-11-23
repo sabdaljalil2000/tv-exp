@@ -1,0 +1,4 @@
+templates:
+  en: {instruction: "Read the context and answer the question by choosing one of the options. Respond with the letter of the option only.", context_label: Context, question_label: Question, answer_label: Answer}
+  xx: {instruction: "[xx] Read the context and answer.", context_label: "[xx] Context", question_label: "[xx] Question", answer_label: "[xx] Answer"}
+  yy: {instruction: "[yy] Read the context and answer.", context_label: "[yy] Context", question_label: "[yy] Question", answer_label: "[yy] Answer"}

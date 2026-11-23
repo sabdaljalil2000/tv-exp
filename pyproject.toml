@@ -1,0 +1,20 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "tvexp"
+version = "0.1.0"
+description = "Experiments for transfer validity of multilingual bias evaluation"
+requires-python = ">=3.10"
+dependencies = ["numpy>=1.24", "pandas>=2.0", "scipy>=1.10", "statsmodels>=0.14", "matplotlib>=3.7", "pyyaml", "requests", "jinja2"]
+
+[project.optional-dependencies]
+hf = ["torch", "transformers>=4.44", "accelerate", "sentencepiece", "protobuf"]
+dev = ["pytest"]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+pythonpath = ["src"]

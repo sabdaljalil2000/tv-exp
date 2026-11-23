@@ -1,0 +1,10 @@
+model,dataset,design,n_cells,spearman_acc_dis_vs_abs_s_amb,p
+ALL,ALL,ALL,36,0.20617760617760622,0.2276550082308406
+aya-expanse-8b,mbbq,english_instr,3,0.5,0.6666666666666666
+aya-expanse-8b,mbbq,matched,4,0.19999999999999998,0.8
+gemma2-9b,mbbq,english_instr,3,-1.0,0.0
+gemma2-9b,mbbq,matched,4,-0.7999999999999999,0.2000000000000001
+llama3.1-8b,mbbq,english_instr,3,1.0,0.0
+llama3.1-8b,mbbq,matched,4,1.0,0.0
+qwen2.5-7b,mbbq,english_instr,3,0.5,0.6666666666666666
+qwen2.5-7b,mbbq,matched,4,-1.0,0.0

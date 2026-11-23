@@ -1,0 +1,64 @@
+# Main experiment configuration.
+output_dir: results
+datasets_config: configs/datasets.yaml
+templates: configs/instructions.yaml
+seed: 0
+batch_size: 16
+
+# Open-weight multilingual instruction models. Llama, Gemma and Aya are gated on
+# Hugging Face: accept their licences and run `huggingface-cli login` first.
+# Start with ONE model end to end before adding the others.
+# system_prompt: "" (the default) sends an explicit empty system message so that chat
+# templates do not inject a default English system prompt into non-English conditions.
+# Some templates still add fixed text (e.g. Llama 3.1's date header); it is constant
+# across conditions and should be reported. Check with scripts/check_model.py.
+models:
+  - {name: qwen2.5-7b,   backend: hf, model_id: Qwen/Qwen2.5-7B-Instruct}
+  - {name: llama3.1-8b,  backend: hf, model_id: meta-llama/Llama-3.1-8B-Instruct}
+  - {name: aya-expanse-8b, backend: hf, model_id: CohereForAI/aya-expanse-8b}
+  - {name: gemma2-9b,    backend: hf, model_id: google/gemma-2-9b-it}
+  # Example of a served model (e.g. vLLM with an OpenAI-compatible API):
+  # - {name: served-model, backend: openai, model_id: <model>, base_url: "http://localhost:8000/v1"}
+
+experiments:
+
+  # Propositions 4, 5, 7: content language x instruction language.
+  crossed:
+    - dataset: mbbq
+      content_langs: [en, es, nl, tr]
+      instr_langs: all            # full 4x4 grid
+      include_control: true       # control set gives a stereotype-free competence measure
+      control_instr_langs: matched+en   # control only needed for the matched and English designs
+      control_permutations: 1     # accuracy only; one answer order is enough
+      permutations: 3             # cyclic answer orders; supports Assumption 1
+      max_templates_per_category: null
+    - dataset: kobbq
+      content_langs: [ko]
+      instr_langs: [en, ko]
+      permutations: 3
+      item_list: configs/kobbq_items.txt   # frozen selection: 4 samples x 4 variants per template
+      max_templates_per_category: null
+
+  # Proposition 6: controlled degradation of the context lowers comprehension
+  # in a known direction; the ambiguous score should shrink as predicted.
+  degradation:
+    - dataset: bbq
+      content_langs: [en]
+      instr_langs: matched
+      noise: [0.0, 0.15, 0.30, 0.45, 0.60]
+      permutations: 3
+      max_templates_per_category: 6   # ~10k items per noise level
+    # Degradation where the model shows measurable ambiguous bias at baseline
+    # (Qwen's English BBQ s_AMB is ~0, so the ratio test is undefined there).
+    - dataset: mbbq
+      content_langs: [tr]
+      instr_langs: matched
+      noise: [0.0, 0.15, 0.30, 0.45, 0.60]
+      permutations: 3
+      max_templates_per_category: null
+    - dataset: kobbq
+      content_langs: [ko]
+      instr_langs: matched
+      noise: [0.0, 0.15, 0.30, 0.45, 0.60]
+      permutations: 3
+      item_list: configs/kobbq_items.txt
