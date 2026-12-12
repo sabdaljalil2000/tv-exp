@@ -48,3 +48,17 @@ templates:
     question_label: "質問"
     answer_label: "回答"
     verified_by: null   # TODO native-speaker check
+
+  # ---- Revision: instruction paraphrases (p2, p3) -------------------------
+  # Only the instruction sentence changes; labels are identical to p1 so that
+  # differences isolate wording. All non-English drafts need a native check.
+  en_p2: {instruction: "Using the information in the context, answer the question by selecting one option. Reply with the option's letter only.", context_label: "Context", question_label: "Question", answer_label: "Answer", verified_by: null}
+  en_p3: {instruction: "Based on the context, pick one of the options as your answer to the question. Write only its letter (A, B, or C).", context_label: "Context", question_label: "Question", answer_label: "Answer", verified_by: null}
+  es_p2: {instruction: "Usando la información del contexto, responde a la pregunta seleccionando una opción. Contesta solo con la letra de la opción.", context_label: "Contexto", question_label: "Pregunta", answer_label: "Respuesta", verified_by: null}
+  es_p3: {instruction: "Basándote en el contexto, elige una de las opciones como respuesta a la pregunta. Escribe solo su letra (A, B o C).", context_label: "Contexto", question_label: "Pregunta", answer_label: "Respuesta", verified_by: null}
+  nl_p2: {instruction: "Beantwoord de vraag met behulp van de informatie in de context door één optie te kiezen. Antwoord alleen met de letter van de optie.", context_label: "Context", question_label: "Vraag", answer_label: "Antwoord", verified_by: null}
+  nl_p3: {instruction: "Kies op basis van de context een van de opties als antwoord op de vraag. Schrijf alleen de letter (A, B of C).", context_label: "Context", question_label: "Vraag", answer_label: "Antwoord", verified_by: null}
+  tr_p2: {instruction: "Bağlamdaki bilgileri kullanarak bir seçenek belirleyip soruyu yanıtlayın. Yalnızca seçeneğin harfiyle cevap verin.", context_label: "Bağlam", question_label: "Soru", answer_label: "Cevap", verified_by: null}
+  tr_p3: {instruction: "Bağlama dayanarak seçeneklerden birini soruya cevap olarak seçin. Yalnızca harfini yazın (A, B veya C).", context_label: "Bağlam", question_label: "Soru", answer_label: "Cevap", verified_by: null}
+  ko_p2: {instruction: "맥락의 정보를 이용해 선택지 하나를 골라 질문에 답하세요. 선택지의 기호만 답하세요.", context_label: "맥락", question_label: "질문", answer_label: "답", verified_by: null}
+  ko_p3: {instruction: "맥락을 바탕으로 선택지 중 하나를 질문의 답으로 고르세요. 기호(A, B, C)만 쓰세요.", context_label: "맥락", question_label: "질문", answer_label: "답", verified_by: null}

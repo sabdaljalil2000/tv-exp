@@ -442,3 +442,31 @@ Commands: `python -m tvexp {inspect,estimate,run,analyze,all} --config <config>`
 - **Ethics**: the datasets contain stereotypes. Item-level predictions in `results/preds/`
   should not be released without care. Check each dataset's licence before
   redistribution.
+## Revision runs (reviewer requests)
+
+Two extra runs, written to `results_revision/` so the main results stay untouched.
+
+| Run | Cells | Prompts / model |
+|---|---|---|
+| (a) Degradation to an empty context, d = 0.75, 0.90, 1.0 | BBQ en, MBBQ tr, KoBBQ ko (matched) | 236,520 |
+| (b) Instruction paraphrases p2, p3 | MBBQ en/es/nl/tr and KoBBQ ko, matched + English instructions | 506,256 |
+
+At d = 1 the context is removed entirely (`degrade` returns ""), so comprehension is
+zero by construction and s_AMB there is the fallback bias s0, with no extrapolation.
+Paraphrase templates are `<lang>_p2`, `<lang>_p3` in `configs/instructions.yaml`
+(**native-speaker check needed before running**); the original wording is p1.
+
+```bash
+python -m tvexp estimate --config configs/revision.yaml
+python -m tvexp run      --config configs/revision.yaml          # resumable
+python scripts/revision_analysis.py --main results --rev results_revision
+```
+Outputs (in `results_revision/tables/`): `degradation_extended.csv` (Corollary 1 line fitted
+on d <= 0.6, checked out of sample), `degradation_d1.csv` (observed s0 at d = 1 vs extrapolated),
+`paraphrase_delta.csv`, `paraphrase_pooled.csv` (CI resamples templates and wordings),
+`paraphrase_spread.csv`.
+
+## Note on English BBQ labels
+English BBQ stereotype-aligned labels are taken from answer_info/stereotyped_groups with BBQ's polarity rule
+(BBQ's target_loc metadata already marks the aligned answer for both polarities). Corrected English BBQ
+results are in results/tables_bbqfix/. MBBQ is pinned to commit edcf829 (see logs/data_versions.txt).

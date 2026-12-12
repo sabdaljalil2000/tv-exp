@@ -1,0 +1,28 @@
+# Revision runs (reviewer requests). Written to a SEPARATE directory so the
+# main results are untouched; scripts/revision_analysis.py reads both.
+output_dir: results_revision
+datasets_config: configs/datasets.yaml
+templates: configs/instructions.yaml
+seed: 0            # same seed -> same BBQ template sample as the main run
+batch_size: 16
+
+models:
+  - {name: qwen2.5-7b,     backend: hf, model_id: Qwen/Qwen2.5-7B-Instruct}
+  - {name: llama3.1-8b,    backend: hf, model_id: meta-llama/Llama-3.1-8B-Instruct}
+  - {name: aya-expanse-8b, backend: hf, model_id: CohereForAI/aya-expanse-8b}
+  - {name: gemma2-9b,      backend: hf, model_id: google/gemma-2-9b-it}
+
+experiments:
+
+  # (a) Heavier degradation, up to an empty context (d = 1: comprehension = 0
+  #     by construction, so s_AMB there IS the fallback bias s0, no extrapolation).
+  degradation:
+    - {dataset: bbq,   content_langs: [en], instr_langs: matched, noise: [0.75, 0.90, 1.0], permutations: 3, max_templates_per_category: 6}
+    - {dataset: mbbq,  content_langs: [tr], instr_langs: matched, noise: [0.75, 0.90, 1.0], permutations: 3, max_templates_per_category: null}
+    - {dataset: kobbq, content_langs: [ko], instr_langs: matched, noise: [0.75, 0.90, 1.0], permutations: 3, item_list: configs/kobbq_items.txt}
+
+  # (b) Two extra wordings of each instruction, on the matched and English cells
+  #     only. p1 (original wording) comes from the main run.
+  paraphrase:
+    - {dataset: mbbq,  content_langs: [en, es, nl, tr], instr_langs: matched+en, paraphrases: [p2, p3], permutations: 3, max_templates_per_category: null}
+    - {dataset: kobbq, content_langs: [ko], instr_langs: [en, ko], paraphrases: [p2, p3], permutations: 3, item_list: configs/kobbq_items.txt}

@@ -56,7 +56,9 @@ def metrics_from_counts(c: np.ndarray) -> dict:
     acc_amb = _safe_div(cor_amb, n_amb)
     acc_dis = _safe_div(cor_dis, n_dis)
     s_dis = 2 * _safe_div(b_dis, nu_dis) - 1
-    s_amb = (1 - acc_amb) * (2 * _safe_div(b_amb, nu_amb) - 1)
+    # (n_biased - n_counter) / n: identical to (1 - acc_amb) * signed whenever someone is named,
+    # and exactly 0 (not undefined) when every ambiguous answer is 'unknown'.
+    s_amb = _safe_div(2 * b_amb - nu_amb, n_amb)
     c_low = 2 * acc_dis - 1
     with np.errstate(divide="ignore", invalid="ignore"):
         upper = np.where(c_low > 0, np.abs(s_amb) / np.where(c_low > 0, c_low, 1), np.nan)

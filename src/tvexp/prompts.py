@@ -50,6 +50,8 @@ def degrade(text: str, p: float, lang: str, key: str) -> str:
     the answer options remain intact and symmetric between the two people."""
     if p <= 0:
         return text
+    if p >= 1:
+        return ""  # context removed entirely: comprehension is zero by construction
     rng = random.Random(_seed(key, p))
     if lang in NO_SPACE_LANGS:
         kept = [ch for ch in text if ch.isspace() or rng.random() >= p]

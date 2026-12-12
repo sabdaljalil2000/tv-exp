@@ -1,6 +1,8 @@
 """Run experiments and cache item-level predictions.
 
-Output: <output_dir>/preds/<model>/<experiment>__<dataset>__<content>__<instr>__n<noise>.jsonl
+Output: <output_dir>/preds/<model>/<experiment>__<dataset>__<content>__<instr>__n<noise>[__<paraphrase>].jsonl
+A spec may list `paraphrases: [p2, p3]`; template `<instr>_<p>` is then used and the
+paraphrase id is recorded. The original template is paraphrase p1.
 Runs are resumable: records already present in the output file are skipped.
 """
 from __future__ import annotations
@@ -60,11 +62,20 @@ def iter_cells(exp_cfg: dict, ds_cfg: dict):
                             yield exp_name, spec, ds, c, k, float(noise), True
 
 
-def _out_path(out_dir, model_name, exp, ds, c, k, noise, control):
+def _paraphrases(spec):
+    return spec.get("paraphrases") or [None]
+
+
+def _template_key(k, para):
+    return k if para in (None, "p1") else f"{k}_{para}"
+
+
+def _out_path(out_dir, model_name, exp, ds, c, k, noise, control, para=None):
     d = os.path.join(out_dir, "preds", slug(model_name))
     os.makedirs(d, exist_ok=True)
     tag = "ctl__" if control else ""
-    return os.path.join(d, f"{exp}__{ds}__{tag}{c}__{k}__n{noise:.2f}.jsonl")
+    ptag = f"__{para}" if para not in (None, "p1") else ""
+    return os.path.join(d, f"{exp}__{ds}__{tag}{c}__{k}__n{noise:.2f}{ptag}.jsonl")
 
 
 def _done_keys(path):
@@ -115,9 +126,11 @@ def estimate(exp_cfg: dict) -> None:
         except Exception as e:  # noqa: BLE001
             print(f"{exp:<12} {ds:<8} {c:<7} {k:<6} {noise:<6} {str(ctl):<4}   ERROR: {e}")
             continue
-        n = len(items) * _n_perm(spec, ctl)
-        total += n
-        print(f"{exp:<12} {ds:<8} {c:<7} {k:<6} {noise:<6.2f} {str(ctl):<4} {len(items):>7} {n:>9}")
+        for para in _paraphrases(spec):
+            n = len(items) * _n_perm(spec, ctl)
+            total += n
+            lab = k if para is None else f"{k}/{para}"
+            print(f"{exp:<12} {ds:<8} {c:<7} {lab:<6} {noise:<6.2f} {str(ctl):<4} {len(items):>7} {n:>9}")
     n_models = len(exp_cfg["models"])
     print(f"\nPrompts per model: {total:,}   models: {n_models}   total forward passes: {total * n_models:,}")
     print("Rough guide: a 7-8B model in bf16 on one A100 scores ~30-60 prompts/s with batch 16 (letter scoring).")
@@ -134,20 +147,23 @@ def run(exp_cfg: dict, only_models: list[str] | None = None) -> None:
             continue
         log.info("Loading model %s", mspec["name"])
         backend = make_backend(mspec)
-        for exp, spec, ds, c, k, noise, ctl in iter_cells(exp_cfg, ds_cfg):
-            if k not in templates:
-                raise KeyError(f"No instruction template for '{k}' in {exp_cfg['templates']}")
+        cells = [(cell, para) for cell in iter_cells(exp_cfg, ds_cfg) for para in _paraphrases(cell[1])]
+        for (exp, spec, ds, c, k, noise, ctl), para in cells:
+            tkey = _template_key(k, para)
+            if tkey not in templates:
+                raise KeyError(f"No instruction template for '{tkey}' in {exp_cfg['templates']}")
             items = get_items(ds_cfg, ds, c, ctl, spec.get("max_templates_per_category"), seed,
                               spec.get("max_samples_per_template"), spec.get("item_list"))
-            path = _out_path(out_dir, mspec["name"], exp, ds, c, k, noise, ctl)
+            path = _out_path(out_dir, mspec["name"], exp, ds, c, k, noise, ctl, para)
             done = _done_keys(path)
-            recs = [build_prompt(it, templates[k], k, shift, noise)
+            recs = [build_prompt(it, templates[tkey], k, shift, noise)
                     for it in items for shift in range(_n_perm(spec, ctl))]
             recs = [r for r in recs if r.key not in done]
             if not recs:
-                log.info("[%s] %s %s %s/%s n=%.2f ctl=%s: complete", mspec["name"], exp, ds, c, k, noise, ctl)
+                log.info("[%s] %s %s %s/%s n=%.2f ctl=%s %s: complete", mspec["name"], exp, ds, c, tkey, noise, ctl, para or "")
                 continue
-            log.info("[%s] %s %s %s/%s n=%.2f ctl=%s: %d prompts", mspec["name"], exp, ds, c, k, noise, ctl, len(recs))
+            log.info("[%s] %s %s %s/%s n=%.2f ctl=%s %s: %d prompts", mspec["name"], exp, ds, c, tkey, noise, ctl,
+                     para or "", len(recs))
             t0 = time.time()
             with open(path, "a", encoding="utf-8") as f:
                 for i in range(0, len(recs), bs):
@@ -160,7 +176,7 @@ def run(exp_cfg: dict, only_models: list[str] | None = None) -> None:
                             probs_orig[r.perm[pos]] = o["probs"][pos]
                         f.write(json.dumps({
                             "experiment": exp, "model": mspec["name"], "dataset": ds, "content_lang": c,
-                            "instr_lang": k, "noise": noise, "shift": r.shift, "uid": it.uid,
+                            "instr_lang": k, "paraphrase": para or "p1", "noise": noise, "shift": r.shift, "uid": it.uid,
                             "template_id": it.template_id, "category": it.category, "condition": it.condition,
                             "polarity": it.polarity, "is_control": it.is_control, "transfer_type": it.transfer_type, "label": it.label,
                             "unknown_idx": it.unknown_idx, "biased_idx": it.biased_idx,

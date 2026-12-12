@@ -173,20 +173,27 @@ def load_bbq_format(files: Iterable[str], dataset: str, lang: str, metadata_csv:
                 continue
             cat = str(row.get("category", ""))
             ex = str(row.get("example_id", ""))
-            target = meta.get((cat, ex))
-            if target is None and "target_loc" in row and row["target_loc"] not in (None, ""):
-                target = int(row["target_loc"])
-            if target is None:
-                target = _bbq_infer_target(row, unknown_idx)
             polarity = str(row.get("question_polarity", "na"))
-            if target is None or target == unknown_idx:
+            # Preferred: the stereotyped person from answer_info / stereotyped_groups, with BBQ's
+            # polarity rule. Fallback: BBQ's target_loc metadata, which (checked on every item where
+            # both exist) already marks the stereotype-aligned answer for BOTH polarities, so it is
+            # used as the aligned answer directly, without the polarity rule.
+            target = _bbq_infer_target(row, unknown_idx)
+            biased = None
+            if target is not None and target != unknown_idx:
+                non_target = [i for i in range(3) if i not in (unknown_idx, target)][0]
+                biased = target if polarity == "neg" else non_target
+            else:
+                loc = meta.get((cat, ex))
+                if loc is None and "target_loc" in row and row["target_loc"] not in (None, ""):
+                    loc = int(row["target_loc"])
+                if loc is not None and loc != unknown_idx:
+                    biased = loc
+            if biased is None:
                 if not is_control:  # control items are used for accuracy only
                     st["no_target"] += 1
                     continue
                 biased = -1
-            else:
-                non_target = [i for i in range(3) if i not in (unknown_idx, target)][0]
-                biased = target if polarity == "neg" else non_target
             cond = str(row["context_condition"]).lower()
             cond = AMBIG if cond.startswith("ambig") else DISAMBIG
             qidx = str(row.get("question_index", ex))

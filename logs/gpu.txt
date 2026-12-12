@@ -1,0 +1,4 @@
+GPU 0: NVIDIA RTX PRO 6000 Blackwell Workstation Edition (UUID: GPU-b89d6693-6737-7079-b8d3-c4c9b23c6168)
+GPU 1: NVIDIA RTX PRO 6000 Blackwell Workstation Edition (UUID: GPU-62f9f50d-7729-a1d0-ebaf-ffef2ec4528f)
+GPU 2: NVIDIA RTX PRO 6000 Blackwell Workstation Edition (UUID: GPU-021b406a-567a-36ae-8cfd-573fc87d6fdb)
+GPU 3: NVIDIA RTX PRO 6000 Blackwell Workstation Edition (UUID: GPU-066446af-85e0-f298-0c67-30cb3df0192f)

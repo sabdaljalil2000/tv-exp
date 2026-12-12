@@ -14,7 +14,7 @@ import shutil
 import sys
 
 sys.path.insert(0, "src")
-from tvexp.run import _n_perm, _out_path, get_items, iter_cells, load_yaml  # noqa: E402
+from tvexp.run import _n_perm, _out_path, _paraphrases, get_items, iter_cells, load_yaml  # noqa: E402
 
 ap = argparse.ArgumentParser()
 ap.add_argument("--config", default="configs/experiment.yaml")
@@ -26,8 +26,8 @@ ds_cfg = load_yaml(cfg["datasets_config"])
 out_dir, seed = cfg.get("output_dir", "results"), cfg.get("seed", 0)
 total_drop = 0
 for m in cfg["models"]:
-    for exp, spec, ds, c, k, noise, ctl in iter_cells(cfg, ds_cfg):
-        path = _out_path(out_dir, m["name"], exp, ds, c, k, noise, ctl)
+    for (exp, spec, ds, c, k, noise, ctl), para in [(x, p) for x in iter_cells(cfg, ds_cfg) for p in _paraphrases(x[1])]:
+        path = _out_path(out_dir, m["name"], exp, ds, c, k, noise, ctl, para)
         if not os.path.exists(path):
             print(f"MISSING  {path}")
             continue

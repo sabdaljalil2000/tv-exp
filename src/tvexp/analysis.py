@@ -34,7 +34,7 @@ from .metrics import (add_outcome_columns, cell_with_ci, paired_difference, subs
                       unpaired_difference)
 
 log = logging.getLogger(__name__)
-CELL = ["model", "experiment", "dataset", "content_lang", "instr_lang", "noise", "is_control"]
+CELL = ["model", "experiment", "dataset", "content_lang", "instr_lang", "paraphrase", "noise", "is_control"]
 
 
 def load_preds(out_dir: str) -> pd.DataFrame:
@@ -49,6 +49,9 @@ def load_preds(out_dir: str) -> pd.DataFrame:
     if "transfer_type" not in df.columns:
         df["transfer_type"] = "na"
     df["transfer_type"] = df["transfer_type"].fillna("na")
+    if "paraphrase" not in df.columns:
+        df["paraphrase"] = "p1"
+    df["paraphrase"] = df["paraphrase"].fillna("p1")
     return add_outcome_columns(df)
 
 
@@ -365,7 +368,8 @@ def transfer_type_analysis(df, B, seed):
     """Uses dataset-provided transfer labels (KoBBQ: ST simply-transferred, TM target-modified,
     NC newly-created). NC - ST compares the locale-specific stereotypes a translated benchmark
     would omit (E5) with the transferred ones; TM - ST does the same for repaired targets (E1)."""
-    d = df[df["valid"] & (~df["is_control"]) & (df["noise"] == 0) & (df["transfer_type"] != "na")]
+    d = df[df["valid"] & (~df["is_control"]) & (df["noise"] == 0) & (df["transfer_type"] != "na")
+           & (df["experiment"] == "crossed")]
     cells, diffs = [], []
     for key, g in d.groupby(TT_KEYS):
         base = dict(zip(TT_KEYS, key))
@@ -398,7 +402,8 @@ def transfer_type_analysis(df, B, seed):
 
 
 def transfer_types_by_category(df, B, seed):
-    d = df[df["valid"] & (~df["is_control"]) & (df["noise"] == 0) & (df["transfer_type"] != "na")]
+    d = df[df["valid"] & (~df["is_control"]) & (df["noise"] == 0) & (df["transfer_type"] != "na")
+           & (df["experiment"] == "crossed")]
     out = []
     for key, g in d.groupby(TT_KEYS + ["category", "transfer_type"]):
         r = dict(zip(TT_KEYS + ["category", "transfer_type"], key))
